@@ -1,0 +1,68 @@
+{
+  "name": "sunmirror",
+  "productName": "SunMirror",
+  "version": "1.0.0",
+  "description": "ចំណាំងផ្លាតពន្លឺព្រះអាទិត្យ · Sunlight reflection on a mirror, window or door (3D, Khmer calendar)",
+  "author": "Seak Lengkoung",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.seak.sunmirror",
+    "productName": "SunMirror",
+    "copyright": "ដឹកនាំបង្រៀនដោយព្រឹទ្ធាចារ្យ ឃុន សូ · រៀបចំដោយបញ្ញាវន្ដ សៀក ឡេងគួង",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signExecutable": false,
+      "legalTrademarks": "SunMirror"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SunMirror",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "artifactName": "SunMirror-Setup-${version}.${ext}",
+      "uninstallDisplayName": "SunMirror",
+      "runAfterFinish": true
+    },
+    "portable": {
+      "artifactName": "SunMirror-Portable-${version}.${ext}"
+    }
+  }
+}
