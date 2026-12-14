@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Render Studio</title>
+<meta name="description" content="Turn SketchUp, Revit or Lumion screenshots into photoreal architectural photographs with form lock, lighting, sky, vehicles, Camera Raw and close-up detail shots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1316;--panel:#151b1f;--panel2:#1b2328;--line:#263038;--ink:#e8eef1;--mute:#8d9aa3;--acc:#5ab0ff;--acc2:#1f6fd1;--warm:#ffb454;--bad:#ff6b6b;--ok:#46d39a}
+:root[data-theme=light]{color-scheme:light;--bg:#eef2f4;--panel:#ffffff;--panel2:#f3f6f8;--line:#d6dee3;--ink:#13202a;--mute:#5d6b75;--acc:#1f6fd1;--acc2:#1f6fd1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em}
+.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--warm),#ff7a45);display:grid;place-items:center;font-style:normal;color:#1a1108;font-size:13px}
+nav{display:flex;gap:4px;background:var(--panel2);padding:4px;border-radius:10px;margin-inline-start:auto}
+nav button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--mute)}
+nav button.on{background:var(--acc2);color:#fff}
+.hbtn{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:7px 12px;font-weight:600}
+.keydot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-inline-end:6px}
+.keydot.ok{background:var(--ok)}
+main{padding:14px;max-width:1700px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.grid3{display:grid;grid-template-columns:330px minmax(0,1fr) 360px;gap:14px;align-items:start}
+@media(max-width:1180px){.grid3{grid-template-columns:minmax(0,1fr) 340px}.grid3>.cfg{grid-column:1/-1}}
+@media(max-width:760px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:16px}
+.cfg,.setup{max-height:calc(100vh - 90px);overflow:auto}
+@media(max-width:1180px){.cfg,.setup{max-height:none}}
+h2{font-size:13px;margin:0;color:var(--mute);font-weight:700}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec>label,.lab{font-size:13px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.lab b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.seg button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
+.chips button.on,.seg button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.models{display:flex;flex-direction:column;gap:6px}
+.models button{text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 11px}
+.models button b{display:flex;justify-content:space-between}
+.models button small{display:block;color:var(--mute);font-size:12px}
+.models button.on{border-color:var(--warm);box-shadow:inset 0 0 0 1px var(--warm)}
+.tag{font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;background:#3b2a10;color:var(--warm)}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mute);background:var(--panel2);cursor:pointer;position:relative}
+.drop.has{padding:6px}
+.drop img{max-width:100%;max-height:170px;border-radius:8px;display:block;margin:auto}
+.drop.dz{border-color:var(--acc)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.modes button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 4px;font-size:11.5px;font-weight:800;letter-spacing:.02em}
+.modes button span{display:block;font-size:18px}
+.modes button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+select,input[type=text],input[type=password],input[type=number],textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:15px}
+textarea{min-height:70px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.chk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--panel2)}
+.box h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{font-size:12px;color:var(--mute)}
+.canvas{position:relative;background:#0a0d0f;border-radius:12px;min-height:420px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+:root[data-theme=light] .canvas{background:#dfe5e9}
+.empty{text-align:center;max-width:380px;padding:30px;color:var(--mute)}
+.empty h3{color:var(--ink);font-size:20px;margin:10px 0 6px}
+.cmp{position:relative;width:100%;user-select:none;touch-action:none}
+.cmp img,.cmp canvas{display:block;width:100%;height:auto}
+.cmp .before{position:absolute;inset:0;overflow:hidden;width:50%;border-right:2px solid #fff}
+.cmp .before img{width:auto;height:100%;max-width:none}
+.cmp .handle{position:absolute;top:0;bottom:0;width:36px;margin-left:-18px;cursor:ew-resize;display:grid;place-items:center}
+.cmp .handle i{width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-style:normal;font-weight:800;box-shadow:0 2px 8px #0008}
+.pill{position:absolute;top:10px;font-size:11px;font-weight:800;background:#000a;color:#fff;padding:3px 8px;border-radius:6px}
+.busy{position:absolute;inset:0;background:#000b;display:none;place-items:center;color:#fff;text-align:center;z-index:5}
+.busy.on{display:grid}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid #fff3;border-top-color:var(--warm);animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.tools div{display:flex;flex-wrap:wrap;gap:6px}
+.tools button{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:7px 11px;font-weight:600;font-size:13px}
+.tools button:disabled{opacity:.4;cursor:default}
+.go{width:100%;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:16px;background:linear-gradient(90deg,var(--acc2),#3d8bff);color:#fff;display:flex;justify-content:center;gap:10px;align-items:center}
+.go:disabled{opacity:.45;cursor:default}
+.go small{font-weight:600;opacity:.8;font-size:12px}
+.hist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.hist button{flex:none;border:2px solid transparent;border-radius:8px;padding:0;background:none;width:96px;height:64px;overflow:hidden}
+.hist button.on{border-color:var(--warm)}
+.hist img{width:100%;height:100%;object-fit:cover;display:block}
+.prompt{white-space:pre-wrap;font-size:12.5px;line-height:1.5;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:280px;overflow:auto;color:var(--mute)}
+.err{background:#3a1414;color:#ffd0d0;border:1px solid #6b2a2a;border-radius:10px;padding:10px 12px;font-size:14px}
+:root[data-theme=light] .err{background:#ffe9e9;color:#7a1d1d;border-color:#f3b8b8}
+.veh{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.veh h4{margin:0;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.veh h4 button{border:0;background:none;color:var(--bad);font-weight:700;font-size:12px}
+.zone{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.zone .sl{grid-column:1/-1;display:grid;grid-template-columns:70px 1fr 54px;gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+.raw .sl{display:grid;grid-template-columns:92px 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.raw .sl span:last-child{text-align:end;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);max-width:520px;width:calc(100% - 32px);padding:18px}
+dialog::backdrop{background:#000a}
+dialog h3{margin:0 0 8px;font-size:18px}
+dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:8px 14px;font-weight:700}
+.btn.pri{background:var(--acc2);border-color:var(--acc2);color:#fff}
+a{color:var(--acc)}
+/* close-up */
+.cu{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+@media(max-width:900px){.cu{grid-template-columns:minmax(0,1fr)}}
+.selwrap{position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none}
+.selwrap img{display:block;max-width:100%;max-height:70vh}
+.selbox{position:absolute;border:2px solid var(--warm);background:#ffb45422;pointer-events:none}
+.gcell{position:absolute;border:1px solid #ffffff66;cursor:pointer}
+.gcell.on{background:#5ab0ff44;border-color:var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card img{width:100%;display:block}
+.card div{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-size:12px;color:var(--mute)}
+.card a{font-weight:700;text-decoration:none}
+.sheet{display:grid;gap:2px;background:#000}
+.sheet img{width:100%;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:start;vertical-align:top}
+th{color:var(--mute);font-weight:700}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>RS</i>Render Studio</div>
+  <nav>
+    <button data-v="studio" class="on">Render studio</button>
+    <button data-v="close">Close-up</button>
+    <button data-v="log">Log</button>
+  </nav>
+  <button class="hbtn" id="themeBtn" title="Switch light or dark">Light</button>
+  <button class="hbtn" id="keyBtn"><span class="keydot" id="keyDot"></span>API key</button>
+</header>
+
+<main>
+<!-- ============ STUDIO ============ -->
+<section class="view on" id="v-studio">
+<div class="grid3">
+  <!-- LEFT -->
+  <aside class="col setup">
+    <div class="sec">
+      <label>AI model</label>
+      <div class="models" id="models"></div>
+    </div>
+    <div class="sec">
+      <label>Quality</label>
+      <div class="seg" id="quality"></div>
+    </div>
+    <div class="sec">
+      <label>Aspect ratio</label>
+      <div class="chips" id="aspect"></div>
+    </div>
+    <div class="sec">
+      <label>Base image <span class="mini">required</span></label>
+      <div class="drop" id="baseDrop" tabindex="0"><div>Click or drop your SketchUp, Revit or Lumion screenshot<br><span class="mini">PNG, JPG or WebP</span></div></div>
+      <input type="file" id="baseFile" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <div class="sec">
+      <label>Render tool</label>
+      <div class="modes" id="modes"></div>
+      <div class="mini" id="modeHint"></div>
+    </div>
+    <div class="box" id="refBox">
+      <h3>Style copy <span class="mini">optional reference</span></h3>
+      <div class="drop" id="refDrop" tabindex="0"><div>Drop a reference photo whose look you want</div></div>
+      <input type="file" id="refFile" accept="image/png,image/jpeg,image/webp" hidden>
+      <div class="lab">What to copy <button class="btn" id="copyAll" style="padding:2px 8px;font-size:12px">Select all</button></div>
+      <div class="chips" id="copyWhat"></div>
+      <div class="lab">Style strength <b id="strengthVal"></b></div>
+      <div class="seg" id="strength"></div>
+      <div class="chk"><span>Copy artificial lights from reference</span><input type="checkbox" id="copyLights" checked></div>
+      <div class="mini">Shape, facade, proportions, camera angle and signs always stay from your design.</div>
+      <button class="go" id="styleGo" style="padding:11px;font-size:14px">Copy style now</button>
+    </div>
+  </aside>
+
+  <!-- CENTER -->
+  <section class="col">
+    <div class="canvas" id="canvas">
+      <div class="empty" id="emptyState">
+        <div style="font-size:40px">🏛️</div>
+        <h3>Upload a base image</h3>
+        <p>Add a 3D model screenshot on the left, set the look on the right, then render a photoreal architectural photograph.</p>
+        <button class="btn pri" id="pickBase">Select base image</button>
+      </div>
+      <div class="cmp" id="cmp" hidden>
+        <canvas id="outCanvas"></canvas>
+        <div class="before" id="beforeWrap"><img id="beforeImg" alt="Base image"></div>
+        <div class="handle" id="handle"><i>↔</i></div>
+        <span class="pill" style="left:10px">Before</span><span class="pill" style="right:10px">After</span>
+      </div>
+      <div class="busy" id="busy"><div><div class="spin"></div><b id="busyText">Rendering…</b><div class="mini" id="busySub" style="color:#ccc"></div></div></div>
+    </div>
+    <div id="errBox"></div>
+    <div class="tools">
+      <div>
+        <button id="regen" disabled>Regenerate</button>
+        <button id="useBase" disabled title="Make this result the new base image for the next edit">Use as base</button>
+        <button id="rawBtn" disabled>Camera Raw</button>
+        <button id="fullSet" disabled>Full set (5 looks)</button>
+      </div>
+      <div>
+        <button id="viewPrompt">View prompt</button>
+        <button id="dl" disabled>Download</button>
+      </div>
+    </div>
+    <div class="box raw" id="rawBox" hidden>
+      <h3>Camera Raw <button class="btn" id="rawReset" style="padding:3px 10px;font-size:12px">Reset</button></h3>
+      <div id="rawSliders"></div>
+      <div class="mini">Adjustments show on the result and are saved into the downloaded file.</div>
+    </div>
+    <div id="promptBox" hidden>
+      <div class="lab" style="margin-bottom:6px">Prompt engine output <button class="btn" id="copyPrompt" style="padding:3px 10px;font-size:12px">Copy prompt</button></div>
+      <div class="prompt" id="promptText"></div>
+    </div>
+    <div class="sec">
+      <label>History</label>
+      <div class="hist" id="hist"><span class="mini">Renders from this session appear here for one-click reloading.</span></div>
+    </div>
+    <button class="go" id="renderGo" disabled>Render with form lock <small id="renderSub"></small></button>
+  </section>
+
+  <!-- RIGHT -->
+  <aside class="col cfg">
+    <div class="box">
+      <h3>Form lock and precision <span class="tag" id="lockTag">STRICT</span></h3>
+      <div class="sec"><label>Input type</label><select id="inputType"></select></div>
+      <div class="sec"><label>Lock strength</label><div class="seg" id="lockStrength"></div></div>
+      <div id="locks"></div>
+    </div>
+    <div class="sec"><label>Look presets</label><div class="chips" id="looks"></div></div>
+    <div class="chk"><span>Clean, brand-new finish</span><input type="checkbox" id="cleanNew" checked></div>
+    <div class="chk"><span>Retry automatically if no image comes back</span><input type="checkbox" id="autoRetry" checked></div>
+    <div class="sec"><label>Quick presets <span class="mini">set time, sky and weather in one click</span></label><div class="chips" id="quick"></div></div>
+    <div class="sec"><label>Scene category</label><div class="chips" id="scene"></div></div>
+    <div class="sec"><label>Camera</label><div class="chips" id="camera"></div></div>
+    <div class="sec"><label>Time of day <b id="todVal"></b></label><div class="chips" id="tod"></div></div>
+    <div class="box">
+      <h3>Sky and sunlight <span class="seg" id="skyMode" style="width:140px"></span></h3>
+      <div class="chips" id="skyMoods"></div>
+      <div id="skyCustom">
+        <div class="lab">Sunlight temperature <b id="sunKv"></b></div>
+        <input type="range" id="sunK" min="2000" max="7000" step="100">
+        <div class="lab">Sky and shade temperature <b id="skyKv"></b></div>
+        <input type="range" id="skyK" min="6000" max="13000" step="250">
+        <div class="lab">Tint, green to magenta <b id="tintv"></b></div>
+        <input type="range" id="tint" min="-50" max="50" step="1">
+        <div class="lab">Sun strength</div>
+        <div class="seg" id="sunStrength"></div>
+        <div class="row2">
+          <div class="sec"><label>Sun elevation</label><select id="sunElev"></select></div>
+          <div class="sec"><label>Sun direction</label><select id="sunDir"></select></div>
+          <div class="sec"><label>Haze</label><select id="haze"></select></div>
+          <div class="sec"><label>Cloud cover</label><select id="clouds"></select></div>
+        </div>
+        <div class="lab">Air feel</div>
+        <div class="chips" id="air"></div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Lighting controller <button class="btn" id="lightReset" style="padding:3px 10px;font-size:12px">Reset</button></h3>
+      <div class="chk"><span>All artificial lights</span><input type="checkbox" id="lightsOn" checked></div>
+      <div class="chips" id="lightMoods"></div>
+      <div class="lab">Global colour temperature <b id="gKv"></b></div>
+      <input type="range" id="gK" min="2000" max="6500" step="100">
+      <div class="lab">Global brightness <b id="gBv"></b></div>
+      <input type="range" id="gB" min="0" max="100" step="5">
+      <div id="zones"></div>
+    </div>
+    <div class="sec"><label>Weather</label><div class="chips" id="weather"></div></div>
+    <div class="sec"><label>People</label><div class="seg" id="people"></div></div>
+    <div class="box">
+      <h3>Vehicles <button class="btn" id="vehReset" style="padding:3px 10px;font-size:12px">Reset</button></h3>
+      <div class="seg" id="vehMode"></div>
+      <div id="vehBody">
+        <div class="lab">Garage presets</div>
+        <div class="chips" id="garage"></div>
+        <div id="vehList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+        <button class="btn" id="addVeh" style="margin-top:8px">Add vehicle</button>
+      </div>
+    </div>
+    <div class="sec"><label>Custom instructions <span class="mini" id="ciCount">0/500</span></label>
+      <textarea id="custom" maxlength="500" placeholder="e.g. add more plants, warmer wood, open the curtains, polished concrete driveway"></textarea></div>
+  </aside>
+</div>
+</section>
+
+<!-- ============ CLOSE-UP ============ -->
+<section class="view" id="v-close">
+<div class="cu">
+  <div class="col">
+    <div class="tools">
+      <div><button id="cuSel" class="on">Selection box</button><button id="cuGrid">Quick grid</button>
+        <select id="cuGridN" style="width:auto"><option value="2">2 × 2</option><option value="3" selected>3 × 3</option><option value="4">4 × 4</option></select></div>
+      <div><button id="cuFromResult">Use latest render</button><button id="cuUpload">Upload image</button></div>
+    </div>
+    <input type="file" id="cuFile" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="canvas" id="cuCanvas" style="min-height:360px">
+      <div class="empty" id="cuEmpty"><div style="font-size:36px">✂️</div><h3>Pick an image</h3><p>Use your latest render or upload a photo, then drag a box over the part you want as a detail shot, or switch to the grid.</p></div>
+      <div class="selwrap" id="cuWrap" hidden><img id="cuImg" alt="Close-up source"></div>
+    </div>
+    <div class="sec"><label>Close-up results <span><button class="btn" id="cuCards" style="padding:2px 8px;font-size:12px">Cards</button> <button class="btn" id="cuSheet" style="padding:2px 8px;font-size:12px">Grid sheet</button></span></label>
+      <div id="cuOut"><span class="mini">Close-up renders appear here.</span></div></div>
+  </div>
+  <aside class="col">
+    <div class="box"><h3>Selection</h3>
+      <canvas id="cuThumb" style="width:100%;border-radius:8px;background:#000;display:none"></canvas>
+      <div class="mini" id="cuSelInfo">No selection yet</div>
+      <div class="sec"><label>Describe the area <span class="mini">optional</span></label><textarea id="cuDesc" placeholder="e.g. teak louvers and stone cladding at the entrance canopy"></textarea></div>
+    </div>
+    <div class="sec"><label>Model</label><div class="models" id="cuModels"></div></div>
+    <div class="sec"><label>Variations</label><div class="seg" id="cuVar"></div></div>
+    <div class="sec"><label>Aspect ratio</label><select id="cuAspect"></select></div>
+    <div class="sec"><label>Quality</label><div class="seg" id="cuQ"></div></div>
+    <div class="sec"><label>Context around the selection</label><div class="seg" id="cuCtx"></div></div>
+    <div class="sec"><label>Fidelity</label><div class="seg" id="cuFid"></div></div>
+    <div class="sec"><label>Extra instruction</label><textarea id="cuExtra" placeholder="e.g. enhance the wood grain, soft morning sunlight, clear reflections"></textarea></div>
+    <div id="cuErr"></div>
+    <button class="go" id="cuGo" disabled>Create close-up</button>
+  </aside>
+</div>
+</section>
+
+<!-- ============ LOG ============ -->
+<section class="view" id="v-log">
+  <div class="col">
+    <h2>Request log for this session</h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Tool</th><th>Model</th><th>Size</th><th>Result</th><th>Seconds</th></tr></thead><tbody id="logBody"><tr><td colspan="6" class="mini">Nothing sent yet.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+
+<dialog id="keyDlg">
+  <h3>Gemini API key</h3>
+  <p class="mini" style="font-size:14px">Render Studio uses Google's Nano Banana image models through the Gemini API. Paste your own key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. The key stays in this browser only and is sent straight to Google with each render.</p>
+  <input type="password" id="keyIn" placeholder="Paste your Gemini API key" autocomplete="off">
+  <div class="chk"><span>Show key</span><input type="checkbox" id="keyShow"></div>
+  <div class="sec" style="margin-top:8px"><label>Custom model id <span class="mini">optional, overrides the model buttons</span></label><input type="text" id="modelOverride" placeholder="e.g. gemini-3-pro-image"></div>
+  <div class="acts"><button class="btn" id="keyClear">Remove key</button><button class="btn" id="keyCancel">Close</button><button class="btn pri" id="keySave">Save</button></div>
+</dialog>
+
+<script>
+{
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('rs.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('rs.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------------- data ---------------- */
+const MODELS=[
+ {id:'gemini-3.1-flash-image',name:'Nano Banana 2',tag:'DEFAULT',d:'Crisp architectural photorealism, good detail retention'},
+ {id:'gemini-3-pro-image',name:'Nano Banana Pro',tag:'PREMIUM',d:'Highest material fidelity and lighting realism'},
+ {id:'gemini-3.1-flash-lite-image',name:'Nano Banana 2 Lite',tag:'FAST',d:'Quick drafts for framing and material tests (1K only)'}];
+const QUAL=['1K','2K','4K'];
+const RATIOS=['Original','1:1','4:3','3:4','3:2','2:3','16:9','9:16','21:9'];
+const API_RATIOS=['1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9'];
+const MODES=[
+ {k:'render',i:'🏛️',n:'RENDER',h:'Turn the model screenshot into a finished architectural photograph.'},
+ {k:'perspective',i:'📐',n:'PERSPECTIVE',h:'Re-shoot the same building from the camera chosen on the right. Camera lock is relaxed.'},
+ {k:'editor',i:'✏️',n:'EDITOR',h:'Change only what you write in Custom instructions; everything else stays.'},
+ {k:'renovation',i:'🧱',n:'RENOVATION',h:'Show an old photo as freshly renovated, keeping the structure.'},
+ {k:'post',i:'🎞️',n:'POST PROD',h:'Polish an existing render or photo: light, sky, grading and cleanup.'},
+ {k:'consistency',i:'🔗',n:'CONSISTENCY',h:'Match materials and light to the Style copy reference so a series of views looks like one project.'},
+ {k:'masterplan',i:'🗺️',n:'MASTERPLAN',h:'Render a site plan or massing model as a realistic aerial masterplan.'},
+ {k:'upscale',i:'🔍',n:'4K UPSCALE',h:'Re-render at 4K with sharper detail and no design changes.'},
+ {k:'night',i:'🌙',n:'DAY → NIGHT',h:'Relight the same view as a night shot with the lighting controller settings.'}];
+const INPUTS={model:'3D model screenshot (SketchUp, Revit, Lumion)',line:'Line sketch (hand drawn)',water:'Watercolour sketch',elev:'Flat 2D elevation',old:'Old photo (renovation)'};
+const INPUT_TXT={model:'The input is a 3D model screenshot. Remove edge lines, flat colours, simple textures, low-poly plants and cut-out entourage, and replace them with real photographic detail.',
+ line:'The input is a hand-drawn line sketch. Read the lines as exact architecture and build real materials, depth and light on them without moving any line.',
+ water:'The input is a watercolour sketch. Keep its composition and design intent and turn it into a real photograph.',
+ elev:'The input is a flat 2D elevation. Keep the same frontal view and proportions, and add real depth, shadow and materials as a straight-on architectural photograph.',
+ old:'The input is an existing photograph of an older building. Keep the structure and openings and show it freshly renovated.'};
+const STRENGTH={Balanced:'Keep the design, but small refinements of minor details are allowed.',Strict:'Keep the design exactly; only surfaces, light and context become real.',
+ 'Ultra-Strict':'Treat the base image as a fixed blueprint. Not one line, opening or proportion may move. When unsure, copy the base image.'};
+const LOCKS=[
+ ['camera','Camera angle lock','keep the identical camera position, perspective, horizon height, framing and focal length'],
+ ['facade','Facade lock','keep every window, door, balcony, railing, column, louver and detail in the same place, count and shape'],
+ ['form','Form and proportion lock','keep the identical building volumes, heights, floor count, roof shape and slope, overhangs and cantilevers'],
+ ['material','Colour and material lock','keep each material and colour where it is (white stays white, wood stays wood, stone stays stone), only upgrade it to real texture'],
+ ['sign','Signage lock','keep any text or sign exactly as written in the model']];
+const LOOKS={
+ 'None':'',
+ 'Dusk modern street':'Soft dusk on a clean high-end residential street: lavender-blue sky fading to a warm peach horizon, warm glow from inside, clean asphalt and neat sidewalks.',
+ 'Tropical luxury day':'Bright tropical resort day: deep blue sky, crisp sun, lush palms and frangipani, white render glowing, turquoise accents where water exists.',
+ 'Hillside moody sunset':'Moody hillside sunset: low orange sun raking across the facade, long shadows, layered hills and haze behind.',
+ 'Classic grand twilight':'Grand twilight for a classical facade: deep blue sky, warm uplighting on columns and cornices, glowing windows, symmetrical and stately.',
+ 'Mountain lake morning':'Calm mountain morning: soft cool light, light mist, pine trees, still water reflections where water exists.',
+ 'After-rain evening':'Evening just after rain: wet reflective paving, clearing sky with soft clouds, warm windows mirrored on the ground.',
+ 'Luxury sunset villa':'Luxury villa at sunset: golden sky, warm rim light, pool and terrace glowing, premium lifestyle mood.',
+ 'Soft overcast townhouse':'Soft overcast day for a townhouse row: even diffuse light, no harsh shadows, true neutral colours, calm and clean.'};
+const QUICK={
+ 'Bright listing':{tod:'Morning',weather:'Clear blue sky',sky:'Crisp clean day',people:'None'},
+ 'Golden luxury':{tod:'Golden hour',weather:'Partly cloudy',sky:'Golden glow',people:'None'},
+ 'Pastel sunset lively':{tod:'Sunset',weather:'Partly cloudy',sky:'Pastel dream',people:'Lively'},
+ 'Blue hour glow':{tod:'Blue hour',weather:'Clear blue sky',sky:'Cool blue hour',people:'None',lights:true},
+ 'Soft overcast':{tod:'Midday',weather:'Overcast',sky:'Fresh overcast',people:'A few'},
+ 'After-rain evening':{tod:'Dusk',weather:'After rain',sky:'Cool blue hour',people:'A few',lights:true},
+ 'Interior daylight':{tod:'Midday',weather:'Clear blue sky',sky:'Soft bright haze',scene:'Residential interior',camera:'Interior wide',people:'None'},
+ 'Interior lifestyle':{tod:'Afternoon',weather:'Clear blue sky',sky:'Tropical warm',scene:'Residential interior',camera:'Interior wide',people:'A few'},
+ 'Cafe storefront':{tod:'Golden hour',weather:'Clear blue sky',sky:'Golden glow',scene:'Commercial exterior',people:'Lively',lights:true},
+ 'Aerial masterplan':{tod:'Morning',weather:'Clear blue sky',sky:'Crisp clean day',scene:'Aerial',camera:'Drone',people:'A few'},
+ 'Detail shot':{tod:'Afternoon',weather:'Clear blue sky',sky:'Tropical warm',camera:'Close detail',people:'None'}};
+const FULLSET=['Bright listing','Golden luxury','Blue hour glow','Soft overcast','After-rain evening'];
+const SCENES={'None':'','Residential exterior':'a residential exterior','Commercial exterior':'a commercial exterior with storefronts and signage','Residential interior':'a residential interior','Commercial interior':'a commercial interior such as a lobby, office or café','Aerial':'an aerial view of the site'};
+const CAMS={'Keep original':'','Front':'a straight-on front elevation view at eye level','Three-quarter':'a three-quarter view showing the front and one side','Low angle':'a low-angle view looking up, verticals kept straight','Drone':'a high drone view at about 40 metres, looking down at 35 degrees','Top-down':'a straight top-down aerial view','Close detail':'a close detail shot of the most characterful part of the facade','Interior wide':'a wide interior view at standing eye height'};
+const TODS={'Sunrise':'Sunrise, low warm sun just above the horizon, soft long shadows.','Morning':'Bright morning, clean fresh sun from a low-mid angle, crisp soft shadows.','Midday':'Midday, high sun, short crisp shadows, bright and clear.','Afternoon':'Late afternoon, warm sun at about 45 degrees, crisp leaf shadows on the walls.','Golden hour':'Golden hour, low golden sun, long warm shadows and glowing edges.','Sunset':'Sunset, sun touching the horizon, warm sky gradient, glowing windows.','Dusk':'Dusk just after sunset, soft remaining light in the sky, interior lights on.','Blue hour':'Blue hour, deep blue sky with the last warm glow at the horizon, all lights glowing.','Night':'Night, dark sky, the building lit only by its own lights and street lights.'};
+const SKY_MOODS={'Warm sunrise':[3000,8000,'Soft','Low'],'Crisp clean day':[5500,10000,'Strong','High'],'Tropical warm':[5000,9500,'Strong','Mid'],'Soft bright haze':[5200,7500,'Soft','Mid'],'Golden glow':[3500,8500,'Medium','Low'],'Pastel dream':[4000,8000,'Soft','Low'],'Cool blue hour':[3200,12000,'None','Low'],'Fresh overcast':[6500,7000,'None','High']};
+const ELEV=['Low (5–15°)','Mid (30–45°)','High (60–80°)'];
+const DIRS=['From left','Front-left','Behind camera','Front-right','From right','Backlight'];
+const HAZE=['Crystal clear','Light haze','Tropical humid','Misty'];
+const CLOUDS=['0% clear','25% scattered','50% partly','75% mostly','100% overcast'];
+const AIR=['Fresh and cool','Neutral','Warm tropical','Hot summer'];
+const SUNS=['None','Soft','Medium','Strong','Harsh'];
+const WEATHER={'None':'','Clear blue sky':'Clear blue sky with a few soft white clouds, clean air.','Partly cloudy':'Partly cloudy sky with real volumetric clouds and moving patches of sun.','Overcast':'Bright overcast sky, soft even light, gentle shadows.','After rain':'Just after rain: wet reflective paving and roads, droplets on leaves, clearing sky.','Light rain':'Light rain falling, wet surfaces, soft grey light, umbrellas if people appear.','Misty':'Soft morning mist in the background, gentle atmosphere, foreground stays crisp.'};
+const PEOPLE={'None':'No people anywhere in the image.','A few':'A few natural people, smart-casual, walking or standing at realistic scale, correct faces and hands, never blocking the architecture.','Lively':'A lively but uncluttered scene with natural people at realistic scale using the spaces, correct faces and hands, never blocking the architecture.'};
+const ZONES=[['interior','Interior seen through windows','every window shows a furnished room lit from inside, with light spilling through the glass'],['feature','Chandeliers and feature lights','pendants and chandeliers glow with gentle sparkle'],['sconce','Facade sconces and lanterns','wall sconces cast soft pools of light on the facade'],['soffit','Soffit downlights','recessed downlights in ceilings and overhangs cast soft cones on walls'],['land','Landscape uplights and bollards','garden uplights, tree spots and path bollards light the planting and paths']];
+const LIGHT_MOODS={'Lights off':[0,2700],'Cozy warm':[55,2200],'Warm home':[70,2700],'Luxury glow':[85,3000],'Neutral modern':[75,4000],'Cool daylight':[80,5500]};
+const VCATS={'Luxury SUV':['Range Rover','Mercedes-Benz G-Class','Mercedes-Benz GLS','BMW X7','BMW X5','Porsche Cayenne','Lexus LX','Lexus RX','Audi Q8','Rolls-Royce Cullinan','Bentley Bentayga'],'Luxury sedan':['Mercedes-Benz S-Class','BMW 7 Series','Audi A8','Lexus LS','Porsche Panamera','Genesis G90'],'Family SUV':['Toyota Fortuner','Toyota Land Cruiser Prado','Honda CR-V','Hyundai Santa Fe','Mazda CX-5','Ford Everest'],'EV':['Tesla Model Y','Tesla Model 3','BYD Seal','BYD Atto 3','Hyundai Ioniq 5','Porsche Taycan'],'Pickup':['Toyota Hilux','Ford Ranger Raptor','Isuzu D-Max','Toyota Tundra','Ford F-150'],'Sports car':['Porsche 911','Ferrari 296','Lamborghini Huracán','McLaren 750S','Mercedes-AMG GT'],'MPV / van':['Toyota Alphard','Lexus LM','Mercedes-Benz V-Class','Kia Carnival'],'Motorbike':['Honda Dream','Honda Scoopy','Vespa Primavera','Yamaha NMAX','Ducati Scrambler'],'Generic':['modern car']};
+const VCOLORS=['Pearl white','Silver','Graphite grey','Matte grey','Black','Midnight blue','Deep red','British green','Champagne','Bright orange'];
+const PLACES=['Inside carport','Driveway','Parked at curb','Entering gate','Driving on road','Auto (AI decides)'];
+const VANGLES=['Front 3/4','Rear 3/4','Side','Front','Auto'];
+const MOTION={'Parked':'completely still, parked, crisp wheels, no blur','Cruise 5 mph':'rolling slowly, a hint of wheel motion','Drive 30 mph':'driving, gentle motion blur on wheels and background streaks','Fast blur':'moving fast with strong directional motion blur, building stays sharp'};
+const GARAGE={'Luxury family':[['Luxury SUV','Range Rover','Pearl white'],['Luxury sedan','Mercedes-Benz S-Class','Black']],'Modern EV':[['EV','Tesla Model Y','Pearl white']],'Thai premium':[['Pickup','Toyota Hilux','Silver'],['Family SUV','Toyota Fortuner','Black']],'Supercar showcase':[['Sports car','Porsche 911','Bright orange']],'Executive':[['MPV / van','Lexus LM','Black'],['Luxury sedan','BMW 7 Series','Graphite grey']],'Scooter life':[['Motorbike','Honda Scoopy','Pearl white'],['Motorbike','Vespa Primavera','British green']]};
+const COPY_WHAT=['Lighting and sky','Colours and mood','Materials','Landscape','Interior decor','Vehicles','People','Photo style'];
+const STR_LEVELS=['Light','Medium','Strong','Exact match'];
+const RAW=[['exposure','Exposure',-2,2,.05,0],['contrast','Contrast',-100,100,1,0],['highlights','Highlights',-100,100,1,0],['shadows','Shadows',-100,100,1,0],['whites','Whites',-100,100,1,0],['blacks','Blacks',-100,100,1,0],['temp','Temperature',-100,100,1,0],['tintR','Tint',-100,100,1,0],['vibrance','Vibrance',-100,100,1,0],['saturation','Saturation',-100,100,1,0],['vignette','Vignette',-100,100,1,0]];
+
+/* ---------------- state ---------------- */
+const def={model:MODELS[0].id,quality:'2K',aspect:'Original',mode:'render',copyWhat:['Lighting and sky','Colours and mood','Materials'],strength:'Strong',inputType:'model',lockStrength:'Strict',locks:{camera:true,facade:true,form:true,material:true,sign:true},look:'None',scene:'Residential exterior',camera:'Keep original',tod:'Afternoon',skyMode:'Auto',sunK:4500,skyK:9000,tint:0,sunStrength:'Medium',sunElev:ELEV[1],sunDir:DIRS[1],haze:HAZE[0],clouds:CLOUDS[1],air:'Neutral',lightsOn:false,gK:2700,gB:70,zones:Object.fromEntries(ZONES.map(z=>[z[0],{on:true,b:70,k:2700,link:true}])),weather:'Clear blue sky',people:'None',vehMode:'None',vehicles:[],custom:'',cleanNew:true,autoRetry:true,
+ cu:{model:MODELS[0].id,vars:2,aspect:'Follow selection',q:'2K',ctx:'2×',fid:'Balanced'}};
+let S=Object.assign(structuredClone(def),store.get('state',{}));
+S.cu=Object.assign(structuredClone(def.cu),S.cu||{});
+const save=()=>store.set('state',S);
+let base=null, ref=null; // {data,mime,url,w,h}
+let results=[], cur=-1, lastPrompt='', busy=false;
+const log=[];
+
+/* ---------------- generic UI builders ---------------- */
+function chips(el,opts,get,set,multi){
+  const box=$(el);
+  const draw=()=>{box.innerHTML=opts.map(o=>`<button type="button" class="${(multi?get().includes(o):get()===o)?'on':''}">${esc(o)}</button>`).join('')};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[[...box.children].indexOf(b)];
+    if(multi){const a=get();set(a.includes(o)?a.filter(x=>x!==o):[...a,o])}else set(o);draw();save();refresh()};
+  draw();return draw;
+}
+function select(el,opts,get,set){const s=$(el);s.innerHTML=opts.map(o=>`<option>${esc(o)}</option>`).join('');s.value=get();s.onchange=()=>{set(s.value);save();refresh()}}
+
+/* ---------------- models ---------------- */
+function modelButtons(el,get,set){
+  const box=$(el);
+  const draw=()=>{box.innerHTML=MODELS.map(m=>`<button type="button" class="${get()===m.id?'on':''}"><b>🍌 ${m.name}<span class="tag">${m.tag}</span></b><small>${m.d}</small></button>`).join('')};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(MODELS[[...box.children].indexOf(b)].id);draw();save();refresh()};
+  draw();
+}
+modelButtons('#models',()=>S.model,v=>S.model=v);
+modelButtons('#cuModels',()=>S.cu.model,v=>S.cu.model=v);
+chips('#quality',QUAL,()=>S.quality,v=>S.quality=v);
+chips('#aspect',RATIOS,()=>S.aspect,v=>S.aspect=v);
+
+/* modes */
+const modesEl=$('#modes');
+function drawModes(){modesEl.innerHTML=MODES.map(m=>`<button type="button" class="${S.mode===m.k?'on':''}"><span>${m.i}</span>${m.n}</button>`).join('');$('#modeHint').textContent=MODES.find(m=>m.k===S.mode).h}
+modesEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=MODES[[...modesEl.children].indexOf(b)].k;drawModes();save();refresh()};
+drawModes();
+
+/* style copy */
+const drawCopy=chips('#copyWhat',COPY_WHAT,()=>S.copyWhat,v=>S.copyWhat=v,true);
+$('#copyAll').onclick=()=>{S.copyWhat=S.copyWhat.length===COPY_WHAT.length?[]:[...COPY_WHAT];drawCopy();save();refresh()};
+chips('#strength',STR_LEVELS,()=>S.strength,v=>S.strength=v);
+
+/* form lock */
+select('#inputType',Object.values(INPUTS),()=>INPUTS[S.inputType],v=>S.inputType=Object.keys(INPUTS).find(k=>INPUTS[k]===v));
+chips('#lockStrength',Object.keys(STRENGTH),()=>S.lockStrength,v=>S.lockStrength=v);
+$('#locks').innerHTML=LOCKS.map(l=>`<div class="chk"><span>🔒 ${l[1]}</span><input type="checkbox" data-lock="${l[0]}"></div>`).join('');
+$('#locks').onchange=e=>{const k=e.target.dataset.lock;if(k){S.locks[k]=e.target.checked;save();refresh()}};
+const drawLooks=chips('#looks',Object.keys(LOOKS),()=>S.look,v=>S.look=v);
+$('#cleanNew').onchange=e=>{S.cleanNew=e.target.checked;save();refresh()};
+$('#autoRetry').onchange=e=>{S.autoRetry=e.target.checked;save()};
+
+/* scene etc */
+const drawScene=chips('#scene',Object.keys(SCENES),()=>S.scene,v=>S.scene=v);
+const drawCam=chips('#camera',Object.keys(CAMS),()=>S.camera,v=>S.camera=v);
+const drawTod=chips('#tod',Object.keys(TODS),()=>S.tod,v=>S.tod=v);
+const drawWeather=chips('#weather',Object.keys(WEATHER),()=>S.weather,v=>S.weather=v);
+const drawPeople=chips('#people',Object.keys(PEOPLE),()=>S.people,v=>S.people=v);
+chips('#quick',Object.keys(QUICK),()=>'',applyQuick);
+function applyQuick(name){const q=QUICK[name];if(!q)return;S.tod=q.tod;S.weather=q.weather;S.people=q.people;if(q.scene)S.scene=q.scene;if(q.camera)S.camera=q.camera;else if(!q.scene)S.camera='Keep original';
+  if(q.sky)applySky(q.sky);S.lightsOn=!!q.lights;drawAll()}
+
+/* sky */
+const drawSkyMode=chips('#skyMode',['Auto','Custom'],()=>S.skyMode,v=>S.skyMode=v);
+chips('#skyMoods',Object.keys(SKY_MOODS),()=>'',v=>{applySky(v);S.skyMode='Custom';drawAll()});
+function applySky(n){const m=SKY_MOODS[n];if(!m)return;[S.sunK,S.skyK,S.sunStrength]=m;S.sunElev=ELEV.find(e=>e.startsWith(m[3]))}
+const drawSunS=chips('#sunStrength',SUNS,()=>S.sunStrength,v=>S.sunStrength=v);
+select('#sunElev',ELEV,()=>S.sunElev,v=>S.sunElev=v);
+select('#sunDir',DIRS,()=>S.sunDir,v=>S.sunDir=v);
+select('#haze',HAZE,()=>S.haze,v=>S.haze=v);
+select('#clouds',CLOUDS,()=>S.clouds,v=>S.clouds=v);
+const drawAir=chips('#air',AIR,()=>S.air,v=>S.air=v);
+for(const [id,key] of [['sunK','sunK'],['skyK','skyK'],['tint','tint'],['gK','gK'],['gB','gB']]){$('#'+id).oninput=e=>{S[key]=+e.target.value;
+  if(key==='gK'||key==='gB')for(const z of ZONES){const s=S.zones[z[0]];if(s.link){if(key==='gK')s.k=S.gK;else s.b=S.gB}}
+  if(key==='sunK'||key==='skyK'||key==='tint')S.skyMode='Custom';save();refresh(true)}}
+
+/* lights */
+$('#lightsOn').onchange=e=>{S.lightsOn=e.target.checked;save();refresh()};
+chips('#lightMoods',Object.keys(LIGHT_MOODS),()=>'',v=>{const [b,k]=LIGHT_MOODS[v];S.lightsOn=b>0;S.gB=b;S.gK=k;for(const z of ZONES){const s=S.zones[z[0]];if(s.link){s.b=b;s.k=k}}drawAll()});
+$('#lightReset').onclick=()=>{S.lightsOn=def.lightsOn;S.gK=def.gK;S.gB=def.gB;S.zones=structuredClone(def.zones);drawAll()};
+function drawZones(){$('#zones').innerHTML=ZONES.map(z=>{const s=S.zones[z[0]];return `<div class="zone" data-z="${z[0]}"><b style="font-size:13px">${z[1]}</b><label class="chk" style="padding:0"><input type="checkbox" data-f="on" ${s.on?'checked':''}></label>
+ <div class="sl"><span>Brightness</span><input type="range" data-f="b" min="0" max="100" step="5" value="${s.b}"><span>${s.b}%</span></div>
+ <div class="sl"><span>Kelvin</span><input type="range" data-f="k" min="2000" max="6500" step="100" value="${s.k}"><span>${s.k}K</span></div>
+ <label class="chk" style="grid-column:1/-1;padding:0;font-size:12px;color:var(--mute)"><span>Follow global settings</span><input type="checkbox" data-f="link" ${s.link?'checked':''}></label></div>`}).join('')}
+$('#zones').addEventListener('input',e=>{const z=e.target.closest('.zone');if(!z)return;const s=S.zones[z.dataset.z],f=e.target.dataset.f;
+  if(f==='on'||f==='link')s[f]=e.target.checked;else{s[f]=+e.target.value;s.link=false;e.target.nextElementSibling.textContent=f==='b'?s.b+'%':s.k+'K';z.querySelector('[data-f=link]').checked=false}save();refresh(true)});
+
+/* vehicles */
+const drawVehMode=chips('#vehMode',['None','Keep from model','Replace drawn','Add to scene'],()=>S.vehMode,v=>{S.vehMode=v;if(v!=='None'&&v!=='Keep from model'&&!S.vehicles.length)S.vehicles.push(newVeh());drawVeh()});
+function newVeh(cat='Luxury SUV',model,color='Pearl white'){return{cat,model:model||VCATS[cat][0],custom:'',color,finish:'Gloss',place:'Driveway',angle:'Front 3/4',motion:'Parked',lights:'Off',badge:'Show',plate:'Blank'}}
+chips('#garage',Object.keys(GARAGE),()=>'',v=>{S.vehicles=GARAGE[v].map(g=>newVeh(...g));if(S.vehMode==='None'||S.vehMode==='Keep from model')S.vehMode='Add to scene';drawVehMode();drawVeh()});
+$('#addVeh').onclick=()=>{S.vehicles.push(newVeh());if(S.vehMode==='None'||S.vehMode==='Keep from model'){S.vehMode='Add to scene';drawVehMode()}drawVeh()};
+$('#vehReset').onclick=()=>{S.vehicles=[];S.vehMode='None';drawVehMode();drawVeh()};
+const opt=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
+function drawVeh(){
+  $('#vehBody').style.display=(S.vehMode==='None'||S.vehMode==='Keep from model')?'none':'';
+  $('#vehList').innerHTML=S.vehicles.map((v,i)=>`<div class="veh" data-i="${i}"><h4>Vehicle ${i+1}<button type="button" data-del>Remove</button></h4>
+   <div class="row2"><select data-f="cat">${opt(Object.keys(VCATS),v.cat)}</select><select data-f="model">${opt(VCATS[v.cat],v.model)}</select></div>
+   <input type="text" data-f="custom" placeholder="Or type any model, e.g. Toyota Land Cruiser 300" value="${esc(v.custom)}">
+   <div class="row2"><select data-f="color">${opt(VCOLORS,v.color)}</select><select data-f="finish">${opt(['Gloss','Metallic','Matte'],v.finish)}</select></div>
+   <div class="row2"><select data-f="place">${opt(PLACES,v.place)}</select><select data-f="angle">${opt(VANGLES,v.angle)}</select></div>
+   <div class="row2"><select data-f="motion">${opt(Object.keys(MOTION),v.motion)}</select><select data-f="lights">${opt(['Off','DRL only','On'],v.lights)}</select></div>
+   <div class="row2"><select data-f="badge">${opt(['Show','Hide'],v.badge)}</select><select data-f="plate">${opt(['Blank','Local style'],v.plate)}</select></div></div>`).join('');
+  save();refresh();
+}
+$('#vehList').addEventListener('change',e=>{const c=e.target.closest('.veh');if(!c)return;const v=S.vehicles[+c.dataset.i],f=e.target.dataset.f;if(!f)return;v[f]=e.target.value;if(f==='cat'){v.model=VCATS[v.cat][0];drawVeh()}else{save();refresh()}});
+$('#vehList').addEventListener('input',e=>{if(e.target.dataset.f==='custom'){const c=e.target.closest('.veh');S.vehicles[+c.dataset.i].custom=e.target.value;save();refresh(true)}});
+$('#vehList').addEventListener('click',e=>{if(e.target.matches('[data-del]')){S.vehicles.splice(+e.target.closest('.veh').dataset.i,1);drawVeh()}});
+
+$('#custom').oninput=e=>{S.custom=e.target.value;$('#ciCount').textContent=S.custom.length+'/500';save();refresh(true)};
+
+function drawAll(){
+  drawScene();drawCam();drawTod();drawWeather();drawPeople();drawSkyMode();drawSunS();drawAir();drawLooks();
+  for(const id of ['sunElev','sunDir','haze','clouds'])$('#'+id).value=S[id];
+  for(const id of ['sunK','skyK','tint','gK','gB'])$('#'+id).value=S[id];
+  $('#lightsOn').checked=S.lightsOn;$('#cleanNew').checked=S.cleanNew;$('#autoRetry').checked=S.autoRetry;
+  document.querySelectorAll('[data-lock]').forEach(c=>c.checked=!!S.locks[c.dataset.lock]);
+  $('#custom').value=S.custom;$('#ciCount').textContent=S.custom.length+'/500';
+  drawZones();drawVehMode();drawVeh();save();refresh();
+}
+
+/* ---------------- prompt engine ---------------- */
+function kelvinWord(k){return k<=2300?'candle-warm':k<=3000?'warm golden-white':k<=4200?'soft neutral-warm':k<=5200?'neutral white':'cool daylight'}
+function buildPrompt(mode=S.mode,overrides={}){
+  const o=Object.assign({},S,overrides), L=[];
+  const lockOn=LOCKS.filter(l=>o.locks[l[0]]&&!(mode==='perspective'&&l[0]==='camera'));
+  const head={render:'Create a hyper-realistic professional architectural photograph of the finished, built project shown in the base image, like a luxury real-estate magazine cover. It must be impossible to tell it was a render.',
+   perspective:'Re-photograph the exact same building from a new camera position as a hyper-realistic architectural photograph. The design must be identical; only the viewpoint changes.',
+   editor:'Edit the base image. Apply only the changes listed under EDIT REQUEST and keep every other pixel of the design, light and composition as it is.',
+   renovation:'Show the building in the base image after a complete high-end renovation, photographed as a hyper-realistic architectural photograph. Keep its structure and openings.',
+   post:'Do professional architectural post-production on the base image: improve light, sky, materials, landscape and colour grading so it reads as a real premium photograph. Do not redesign anything.',
+   consistency:'Re-render the base image so it matches the reference image exactly in materials, colours, light and photographic style, as if both were shot the same day of the same project. Keep the base design and camera.',
+   masterplan:'Turn the base image (site plan, massing model or aerial screenshot) into a realistic aerial masterplan photograph of the completed development.',
+   upscale:'Re-render the base image at the highest resolution with sharper, finer, more realistic detail. This is a faithful upscale: same design, same light, same colours, same composition.',
+   night:'Relight the base image as a real night photograph of the same building from the same camera, lit by its own architectural and landscape lights.'}[mode];
+  L.push(head);
+  if(mode!=='masterplan'||true){
+    L.push(`FORM LOCK (${o.lockStrength.toUpperCase()}, HIGHEST PRIORITY): the base image is the approved design and an exact blueprint. ${STRENGTH[o.lockStrength]}`);
+    if(lockOn.length)L.push('Locks on: '+lockOn.map(l=>l[2]).join('; ')+'.');
+    L.push('Never add or remove windows, doors or floors, never change roof angles, never make asymmetric parts symmetric, and keep straight vertical lines.');
+  }
+  if(mode==='upscale'){L.push('Keep everything identical. Increase micro-detail only: plaster grain, stone pores, wood grain, leaf edges, glass reflections. No new objects, no colour shift, no restyle.');return finish(L,o,mode)}
+  if(mode==='editor'){L.push('EDIT REQUEST: '+(o.custom.trim()||'subtle overall realism improvement')+'.');return finish(L,o,mode)}
+  L.push(INPUT_TXT[o.inputType]);
+  if(SCENES[o.scene])L.push(`SCENE: ${SCENES[o.scene]}.`);
+  if(mode==='perspective')L.push('CAMERA: '+(CAMS[o.camera]||'a new flattering three-quarter view')+'. Rebuild hidden sides consistently with the visible design.');
+  else if(mode==='masterplan')L.push('CAMERA: high aerial view over the whole site, true scale roads, plots, trees and buildings, soft atmospheric depth.');
+  else if(CAMS[o.camera]&&!o.locks.camera)L.push('CAMERA: '+CAMS[o.camera]+'.');
+  else L.push('CAMERA: keep exactly the same camera position, angle and focal length as the base image; full-frame camera, 24mm tilt-shift architectural lens, straight verticals, natural depth of field.');
+  L.push('MATERIALS: real physically based materials with correct colour, roughness and reflections: smooth matte render with fine plaster texture, real stone and marble with veins and joints, warm wood with real grain, dark metal with soft highlights, clear glass with accurate reflections, clean concrete and pavers.');
+  if(o.scene&&o.scene.includes('interior'))L.push('INTERIOR: real furniture, fabrics, rugs, art and plants arranged by a stylist; daylight from the windows with soft bounce light.');
+  else L.push('GLASS: windows show real furnished interiors layered with sky reflections. LANDSCAPE: lush, botanically real tropical planting (trimmed hedges, shrubs, palms, frangipani, young trees on wooden stakes), real lawns, stone edging. CONTEXT: clean road and curbs, softly blurred neighbouring buildings and trees.');
+  if(LOOKS[o.look])L.push('LOOK: '+LOOKS[o.look]);
+  if(mode!=='night')L.push('TIME: '+TODS[o.tod]);else L.push('TIME: night, dark blue-black sky, soft moon or city glow, no daylight.');
+  if(WEATHER[o.weather]&&mode!=='night')L.push('WEATHER: '+WEATHER[o.weather]);
+  if(mode!=='night'){
+    if(o.skyMode==='Custom'){
+      const t=o.tint?` Colour tint ${o.tint>0?'slightly magenta':'slightly green'} (${o.tint}).`:'';
+      L.push(`SKY AND SUN: sunlight about ${o.sunK}K (${kelvinWord(o.sunK)}), sky and shade about ${o.skyK}K so shadows are cooler than sunlit areas; ${o.sunStrength.toLowerCase()} sun; sun elevation ${o.sunElev.toLowerCase()}, from ${o.sunDir.toLowerCase()}, with shadows consistent on building, plants, cars and people; ${o.haze.toLowerCase()} air; ${o.clouds} cloud cover; ${o.air.toLowerCase()} feel.${t} Sunlit surfaces take the sun colour, shaded surfaces the sky colour, glass reflects the sky.`);
+    }else L.push(`SKY AND SUN: physically accurate natural light for the time of day, sun from ${o.sunDir.toLowerCase()}, ${o.haze.toLowerCase()} air, balanced HDR with no blown highlights or crushed shadows.`);
+  }
+  const lightsOn=o.lightsOn||mode==='night';
+  if(lightsOn){
+    const zs=ZONES.filter(z=>o.zones[z[0]].on&&o.zones[z[0]].b>0);
+    if(zs.length)L.push('ARTIFICIAL LIGHTS (keep fixtures where they are in the model): '+zs.map(z=>{const s=o.zones[z[0]];return `${z[2]}, ${s.b>=80?'bright':s.b>=50?'clearly glowing':'softly dimmed'} at about ${s.k}K ${kelvinWord(s.k)}`}).join('; ')+'. Correct light falloff, reflections on floors, glass and stone, and believable mixing with daylight.');
+  }else L.push('ARTIFICIAL LIGHTS: off, unless clearly needed for the time of day.');
+  L.push('PEOPLE: '+PEOPLE[o.people]);
+  if(o.vehMode==='None')L.push('VEHICLES: none; remove any cars from the model.');
+  else if(o.vehMode==='Keep from model')L.push('VEHICLES: keep the cars that are in the model in the same places, rendered as real cars.');
+  else if(o.vehicles.length){
+    L.push(`VEHICLES (${o.vehMode==='Replace drawn'?'replace the cars drawn in the model with these':'add these at natural positions'}; real current production models, correct scale and proportions, real paint, glass, tyres and contact shadows; they never cover or change the architecture; a car in a carport fits with real clearance): `+
+     o.vehicles.map((v,i)=>`${i+1}) a ${v.color.toLowerCase()} ${v.finish.toLowerCase()} ${v.custom.trim()||v.model}, ${v.place.toLowerCase()}, seen ${v.angle==='Auto'?'at a natural angle':'from '+v.angle.toLowerCase()}, ${MOTION[v.motion]}, headlights ${v.lights.toLowerCase()}, badge ${v.badge==='Show'?'visible':'hidden'}, ${v.plate==='Blank'?'blank plate':'Cambodian-style plate with unreadable text'}`).join('; ')+'.');
+  }
+  if(mode==='renovation')L.push('RENOVATION: fresh paint, repaired cracks, new windows in the same openings, clean roof, new landscaping, modern lighting; same structure, same footprint.');
+  if(mode==='masterplan')L.push('MASTERPLAN: realistic rooftops, roads with markings, mature and young trees, lawns, water features, parked cars, gentle shadows, crisp edges between plots.');
+  if(o.custom.trim())L.push('EXTRA INSTRUCTIONS FROM THE ARCHITECT: '+o.custom.trim());
+  return finish(L,o,mode);
+}
+function finish(L,o,mode){
+  if(o.cleanNew)L.push('FINISH: brand-new, just-completed project photographed on hand-over day. Clean even paint, crisp edges, no stains, rust, moss, cracks, dust or trash; fresh healthy planting; clean glass; freshly washed cars.');
+  L.push('PHOTOGRAPHY: real camera look, natural light falloff, soft contact shadows, fine micro-detail on every surface, clean premium colour grading with bright whites and true greens. No CG look, no plastic or waxy surfaces, no oversharpening or HDR halos, no repeated textures.');
+  L.push('AVOID: changing the design or camera, extra or missing windows or floors, different roof, stretched proportions, bent verticals, edge lines, cartoon style, watermarks, random text, readable plates, deformed people or cars, floating objects, muddy or yellow colour cast.');
+  if(mode!=='perspective'&&mode!=='masterplan')L.push('FINAL CHECK: the output must line up with the base image when overlaid: same building size, position, rooflines, openings and perspective.');
+  return L.join('\n\n');
+}
+function stylePrompt(){
+  const parts=S.copyWhat.length?S.copyWhat.join(', ').toLowerCase():'lighting and sky, colours and mood, materials';
+  const lvl={Light:'subtly',Medium:'clearly',Strong:'strongly','Exact match':'as exactly as possible'}[S.strength];
+  return `Image 1 is MY DESIGN. Image 2 is a STYLE REFERENCE.\n\nRe-render image 1 as a hyper-realistic architectural photograph that ${lvl} copies these qualities from image 2: ${parts}.${S.copyLights?' Also copy the artificial lighting mood (warm interior glow, facade and landscape lights) where fixtures exist in my design.':''}\n\nPROTECTED (never change): the shape, facade, proportions, windows, doors, roof, camera angle, framing and any signs or text of image 1. Do not copy the building, its geometry or its camera from image 2.\n\nRESULT: same building and same viewpoint as image 1, wearing the look of image 2. Real camera photograph, no CG look, straight verticals, clean premium finish.${S.custom.trim()?'\n\nEXTRA: '+S.custom.trim():''}`;
+}
+
+/* ---------------- refresh ---------------- */
+function refresh(light){
+  $('#lockTag').textContent=S.lockStrength.toUpperCase();
+  $('#strengthVal').textContent=S.strength;
+  $('#todVal').textContent=S.tod;
+  $('#sunKv').textContent=S.sunK+'K';$('#skyKv').textContent=S.skyK+'K';$('#tintv').textContent=S.tint;
+  $('#gKv').textContent=S.gK+'K';$('#gBv').textContent=S.gB+'%';
+  $('#skyCustom').style.opacity=S.skyMode==='Custom'?1:.55;
+  const needRef=S.mode==='consistency';
+  $('#renderGo').disabled=busy||!base||(needRef&&!ref);
+  $('#styleGo').disabled=busy||!base||!ref;
+  $('#fullSet').disabled=busy||!base;
+  const m=MODELS.find(x=>x.id===S.model);
+  const q=effQuality(S.model, S.mode==='upscale'?'4K':S.quality);
+  $('#renderSub').textContent=`${m?m.name:'custom model'} · ${q}${needRef&&!ref?' · add a style reference first':''}`;
+  $('#renderGo').firstChild.textContent={render:'Render with form lock ',perspective:'Render new perspective ',editor:'Apply edit ',renovation:'Render renovation ',post:'Run post-production ',consistency:'Match to reference ',masterplan:'Render masterplan ',upscale:'Upscale to 4K ',night:'Render night shot '}[S.mode];
+  if(!$('#promptBox').hidden)$('#promptText').textContent=buildPrompt();
+  $('#cuGo').disabled=busy||!cuSrc||!cuSelections().length;
+  keyUI();
+}
+function effQuality(model,q){return /lite/.test(model)?'1K':q}
+
+/* ---------------- images ---------------- */
+function readImage(file,maxSide=2560){
+  return new Promise((res,rej)=>{
+    if(!file||!/^image\//.test(file.type)){rej(new Error('Please choose a PNG, JPG or WebP image.'));return}
+    const fr=new FileReader();fr.onerror=()=>rej(fr.error);
+    fr.onload=()=>{const im=new Image();im.onload=()=>{
+      let {width:w,height:h}=im;const s=Math.min(1,maxSide/Math.max(w,h));
+      const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const url=c.toDataURL('image/jpeg',.92);res({url,data:url.split(',')[1],mime:'image/jpeg',w:c.width,h:c.height})};
+      im.onerror=()=>rej(new Error('That image could not be read.'));im.src=fr.result};
+    fr.readAsDataURL(file);
+  });
+}
+function wireDrop(dropSel,fileSel,onImg){
+  const d=$(dropSel),f=$(fileSel);
+  d.onclick=()=>f.click();d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}};
+  f.onchange=async()=>{if(f.files[0])try{onImg(await readImage(f.files[0]))}catch(e){showErr(e.message)}f.value=''};
+  d.ondragover=e=>{e.preventDefault();d.classList.add('dz')};d.ondragleave=()=>d.classList.remove('dz');
+  d.ondrop=async e=>{e.preventDefault();d.classList.remove('dz');const file=e.dataTransfer.files[0];if(file)try{onImg(await readImage(file))}catch(er){showErr(er.message)}};
+}
+function setBase(img){base=img;const d=$('#baseDrop');d.classList.add('has');d.innerHTML=`<img src="${img.url}" alt="Base image">`;
+  $('#beforeImg').src=img.url;$('#emptyState').hidden=!!results.length;if(!results.length){$('#cmp').hidden=true}refresh()}
+function setRef(img){ref=img;const d=$('#refDrop');d.classList.add('has');d.innerHTML=`<img src="${img.url}" alt="Style reference">`;refresh()}
+wireDrop('#baseDrop','#baseFile',setBase);
+wireDrop('#refDrop','#refFile',setRef);
+$('#pickBase').onclick=()=>$('#baseFile').click();
+$('#canvas').ondragover=e=>e.preventDefault();
+$('#canvas').ondrop=async e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)try{setBase(await readImage(f))}catch(er){showErr(er.message)}};
+
+function ratioFor(w,h){const r=w/h;let best='1:1',d=9;for(const a of API_RATIOS){const [x,y]=a.split(':').map(Number);const dd=Math.abs(Math.log(r/(x/y)));if(dd<d){d=dd;best=a}}return best}
+
+/* ---------------- Gemini API ---------------- */
+function apiKey(){return store.get('key','')}
+function keyUI(){const ok=!!apiKey();$('#keyDot').classList.toggle('ok',ok);$('#keyBtn').lastChild.textContent=ok?'API key set':'Add API key'}
+const VARIANTS=[{v:'v1beta',cfg:'imageConfig'},{v:'v1',cfg:'responseFormat'},{v:'v1beta',cfg:'responseFormat'},{v:'v1',cfg:'imageConfig'}];
+async function gemini(parts,{model,aspect,size,tool}){
+  const key=apiKey();if(!key){openKey();throw new Error('Add your Gemini API key first (top right).')}
+  const mid=(store.get('modelOverride','')||'').trim()||model;
+  const t0=performance.now();
+  const order=[store.get('variant',0),0,1,2,3].filter((x,i,a)=>a.indexOf(x)===i);
+  let lastErr;
+  for(const vi of order){
+    const V=VARIANTS[vi];
+    const img={};if(aspect)img.aspectRatio=aspect;if(size&&!/lite/.test(mid))img.imageSize=size;
+    const gc={responseModalities:['TEXT','IMAGE']};
+    if(Object.keys(img).length){if(V.cfg==='imageConfig')gc.imageConfig=img;else gc.responseFormat={image:img}}
+    let r,j;
+    try{
+      r=await fetch(`https://generativelanguage.googleapis.com/${V.v}/models/${encodeURIComponent(mid)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gc})});
+      j=await r.json().catch(()=>({}));
+    }catch(e){lastErr=new Error('Could not reach Google. Check your connection.');break}
+    if(r.ok){
+      store.set('variant',vi);
+      const ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
+      const ims=ps.filter(p=>!p.thought&&(p.inlineData||p.inline_data));
+      const im=ims[ims.length-1];
+      const text=ps.filter(p=>p.text&&!p.thought).map(p=>p.text).join(' ').trim();
+      const secs=((performance.now()-t0)/1000).toFixed(1);
+      if(!im){const why=(j.promptFeedback&&j.promptFeedback.blockReason)||(j.candidates&&j.candidates[0]&&j.candidates[0].finishReason)||'';
+        addLog(tool,mid,size,'No image '+why,secs,false);throw Object.assign(new Error('The model answered without an image'+(why?' ('+why+')':'')+(text?': '+text.slice(0,200):'.')),{noImage:true})}
+      const d=im.inlineData||im.inline_data;addLog(tool,mid,size,'Image',secs,true);
+      return {mime:d.mimeType||d.mime_type||'image/png',data:d.data,text};
+    }
+    const msg=(j.error&&j.error.message)||r.statusText||('HTTP '+r.status);
+    lastErr=new Error(msg);
+    const schema=r.status===400&&/Unknown name|Invalid JSON|Cannot find field|unknown field|not supported/i.test(msg);
+    if(!(r.status===404||schema))break;
+  }
+  addLog(tool,mid,size,'Error: '+(lastErr&&lastErr.message||'').slice(0,80),((performance.now()-t0)/1000).toFixed(1),false);
+  throw lastErr;
+}
+const part=img=>({inline_data:{mime_type:img.mime,data:img.data}});
+
+/* ---------------- render flow ---------------- */
+function setBusy(on,txt,sub){busy=on;$('#busy').classList.toggle('on',on);if(txt)$('#busyText').textContent=txt;$('#busySub').textContent=sub||'';refresh()}
+function showErr(m){$('#errBox').innerHTML=m?`<div class="err">${esc(m)}</div>`:''}
+async function runRender(opts={}){
+  if(!base)return;
+  const mode=opts.mode||S.mode;
+  const prompt=opts.prompt||buildPrompt(mode,opts.over||{});
+  lastPrompt=prompt;
+  const size=effQuality(S.model,mode==='upscale'?'4K':S.quality);
+  const aspect=S.aspect==='Original'||mode==='upscale'||mode==='editor'?ratioFor(base.w,base.h):S.aspect;
+  const parts=[{text:prompt},part(base)];
+  if((mode==='consistency'||opts.style)&&ref)parts.push({text:'Style reference image:'},part(ref));
+  showErr('');setBusy(true,opts.label||'Rendering…',`${MODELS.find(m=>m.id===S.model)?.name||S.model} · ${size} · ${aspect}`);
+  try{
+    let out;
+    try{out=await gemini(parts,{model:S.model,aspect,size,tool:opts.label||mode})}
+    catch(e){if(e.noImage&&S.autoRetry){$('#busySub').textContent='No image came back, retrying once…';parts[0]={text:'Return one edited image only. '+prompt};out=await gemini(parts,{model:S.model,aspect,size,tool:(opts.label||mode)+' retry'})}else throw e}
+    addResult(out,{mode,prompt,label:opts.label||MODES.find(m=>m.k===mode)?.n||mode});
+  }catch(e){showErr(e.message)}
+  finally{setBusy(false)}
+}
+function addResult(out,meta){
+  const url=`data:${out.mime};base64,${out.data}`;
+  results.push({url,base:base.url,...meta});cur=results.length-1;showResult();drawHist();
+}
+let rawImg=null;
+function showResult(){
+  const r=results[cur];if(!r)return;
+  $('#emptyState').hidden=true;$('#cmp').hidden=false;$('#beforeImg').src=r.base;
+  rawImg=new Image();rawImg.onload=()=>{drawRaw();positionBefore()};rawImg.src=r.url;
+  ['regen','useBase','rawBtn','dl'].forEach(id=>$('#'+id).disabled=false);
+  $('#promptText').textContent=r.prompt;
+}
+function drawHist(){
+  $('#hist').innerHTML=results.map((r,i)=>`<button type="button" class="${i===cur?'on':''}" title="${esc(r.label)}"><img src="${r.url}" alt="${esc(r.label)}"></button>`).join('');
+}
+$('#hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=[...$('#hist').children].indexOf(b);showResult();drawHist()};
+$('#renderGo').onclick=()=>runRender();
+$('#styleGo').onclick=()=>runRender({prompt:stylePrompt(),style:true,label:'Style copy',mode:'style'});
+$('#regen').onclick=()=>{const r=results[cur];if(r)runRender({prompt:r.prompt,mode:r.mode,style:r.mode==='style',label:r.label})};
+$('#useBase').onclick=()=>{const r=results[cur];if(!r)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(rawCanvasFull()||im,0,0);const url=c.toDataURL('image/jpeg',.93);setBase({url,data:url.split(',')[1],mime:'image/jpeg',w:c.width,h:c.height})};im.src=r.url};
+$('#fullSet').onclick=async()=>{
+  const keep=JSON.stringify(S);
+  for(let i=0;i<FULLSET.length;i++){
+    applyQuick(FULLSET[i]);
+    await runRender({mode:'render',label:`Full set ${i+1}/5: ${FULLSET[i]}`});
+    if($('#errBox').textContent)break;
+  }
+  S=Object.assign(S,JSON.parse(keep));drawAll();
+};
+$('#viewPrompt').onclick=()=>{const b=$('#promptBox');b.hidden=!b.hidden;$('#viewPrompt').textContent=b.hidden?'View prompt':'Hide prompt';$('#promptText').textContent=buildPrompt()};
+$('#copyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText($('#promptText').textContent);$('#copyPrompt').textContent='Copied'}catch(e){$('#copyPrompt').textContent='Select and copy'}setTimeout(()=>$('#copyPrompt').textContent='Copy prompt',1500)};
+
+/* before/after slider */
+let split=.5;
+function positionBefore(){const w=$('#cmp').clientWidth,h=$('#outCanvas').clientHeight;$('#beforeWrap').style.width=(split*100)+'%';$('#beforeImg').style.width=w+'px';$('#beforeImg').style.height=h+'px';$('#handle').style.left=(split*100)+'%'}
+(()=>{const c=$('#cmp');let drag=false;const mv=e=>{if(!drag)return;const r=c.getBoundingClientRect();split=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));positionBefore()};
+ $('#handle').onpointerdown=e=>{drag=true;$('#handle').setPointerCapture(e.pointerId)};$('#handle').onpointermove=mv;$('#handle').onpointerup=()=>drag=false;
+ c.addEventListener('click',e=>{if(e.target===$('#handle')||e.target.closest('.handle'))return;const r=c.getBoundingClientRect();split=(e.clientX-r.left)/r.width;positionBefore()});
+ const ro=new ResizeObserver(positionBefore);ro.observe(c)})();
+
+/* ---------------- Camera Raw ---------------- */
+let rawV=Object.fromEntries(RAW.map(r=>[r[0],r[5]]));
+$('#rawSliders').innerHTML=RAW.map(r=>`<div class="sl"><span>${r[1]}</span><input type="range" id="raw-${r[0]}" min="${r[2]}" max="${r[3]}" step="${r[4]}" value="${r[5]}"><span id="rawv-${r[0]}">${r[5]}</span></div>`).join('');
+$('#rawSliders').oninput=e=>{const k=e.target.id.replace('raw-','');rawV[k]=+e.target.value;$('#rawv-'+k).textContent=rawV[k];drawRawSoon()};
+$('#rawReset').onclick=()=>{for(const r of RAW){rawV[r[0]]=r[5];$('#raw-'+r[0]).value=r[5];$('#rawv-'+r[0]).textContent=r[5]}drawRaw()};
+$('#rawBtn').onclick=()=>{$('#rawBox').hidden=!$('#rawBox').hidden};
+let rawT=0;function drawRawSoon(){cancelAnimationFrame(rawT);rawT=requestAnimationFrame(drawRaw)}
+const rawActive=()=>RAW.some(r=>rawV[r[0]]!==r[5]);
+function processPixels(ctx,w,h){
+  if(!rawActive())return;
+  const id=ctx.getImageData(0,0,w,h),d=id.data,V=rawV;
+  const ex=Math.pow(2,V.exposure),con=1+V.contrast/100,hi=V.highlights/100,sh=V.shadows/100,wh=V.whites/100,bl=V.blacks/100,
+   tp=V.temp/100*30,tn=V.tintR/100*25,sat=1+V.saturation/100,vib=V.vibrance/100,vg=V.vignette/100,cx=w/2,cy=h/2,md=Math.hypot(cx,cy);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;let r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;
+    r*=ex;g*=ex;b*=ex;
+    let l=.2126*r+.7152*g+.0722*b;
+    let dl=0;
+    if(hi)dl+= (hi>0?.2:.5)*hi*Math.pow(Math.max(0,l-.5)*2,2);
+    if(sh)dl+= .45*sh*Math.pow(Math.max(0,.5-l)*2,2);
+    if(wh)dl+= .25*wh*Math.pow(Math.max(0,l),3);
+    if(bl)dl+= .2*bl*Math.pow(Math.max(0,1-l),3);
+    if(dl){r+=dl;g+=dl;b+=dl}
+    r=(r-.5)*con+.5;g=(g-.5)*con+.5;b=(b-.5)*con+.5;
+    r+=tp/255*1.0;b-=tp/255*1.0;g-=tn/255;r+=tn/255*.5;b+=tn/255*.5;
+    l=.2126*r+.7152*g+.0722*b;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),cs=mx-mn;
+    const s=sat*(1+vib*(1-Math.min(1,cs*1.6)));
+    r=l+(r-l)*s;g=l+(g-l)*s;b=l+(b-l)*s;
+    if(vg){const f=1-vg*Math.pow(Math.hypot(x-cx,y-cy)/md,2)*.8;r*=f;g*=f;b*=f}
+    d[i]=r*255;d[i+1]=g*255;d[i+2]=b*255;
+  }
+  ctx.putImageData(id,0,0);
+}
+function drawRaw(){
+  if(!rawImg||!rawImg.complete)return;
+  const c=$('#outCanvas'),maxW=1400,s=Math.min(1,maxW/rawImg.width);
+  c.width=Math.round(rawImg.width*s);c.height=Math.round(rawImg.height*s);
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(rawImg,0,0,c.width,c.height);processPixels(ctx,c.width,c.height);positionBefore();
+}
+function rawCanvasFull(){if(!rawImg)return null;const c=document.createElement('canvas');c.width=rawImg.width;c.height=rawImg.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(rawImg,0,0);processPixels(ctx,c.width,c.height);return c}
+$('#dl').onclick=()=>{const r=results[cur];if(!r)return;const c=rawCanvasFull();
+  const a=document.createElement('a');a.download=`render-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.${rawActive()?'jpg':'png'}`;
+  a.href=rawActive()?c.toDataURL('image/jpeg',.95):r.url;document.body.appendChild(a);a.click();a.remove()};
+
+/* ---------------- close-up ---------------- */
+let cuSrc=null, cuMode='sel', cuBox=null, cuCells=new Set(), cuOutputs=[], cuView='cards';
+modelButtons('#cuModels',()=>S.cu.model,v=>S.cu.model=v);
+chips('#cuVar',['1','2','3','4'],()=>String(S.cu.vars),v=>S.cu.vars=+v);
+chips('#cuQ',QUAL,()=>S.cu.q,v=>S.cu.q=v);
+chips('#cuCtx',['1×','1.5×','2×','3×'],()=>S.cu.ctx,v=>S.cu.ctx=v);
+chips('#cuFid',['Strict','Balanced','Enhance'],()=>S.cu.fid,v=>S.cu.fid=v);
+select('#cuAspect',['Follow selection',...API_RATIOS],()=>S.cu.aspect,v=>S.cu.aspect=v);
+function setCuSrc(img){cuSrc=img;$('#cuEmpty').hidden=true;$('#cuWrap').hidden=false;$('#cuImg').src=img.url;cuBox=null;cuCells.clear();drawCuOverlay();refresh()}
+$('#cuUpload').onclick=()=>$('#cuFile').click();
+$('#cuFile').onchange=async e=>{const f=e.target.files[0];if(f)try{setCuSrc(await readImage(f,4096))}catch(er){cuErr(er.message)}e.target.value=''};
+$('#cuFromResult').onclick=()=>{const r=results[cur];if(!r){cuErr('Render something in the studio first, or upload an image.');return}
+  const c=rawCanvasFull();const url=c?c.toDataURL('image/jpeg',.95):r.url;setCuSrc({url,data:url.split(',')[1],mime:'image/jpeg',w:c?c.width:0,h:c?c.height:0})};
+$('#cuSel').onclick=()=>{cuMode='sel';$('#cuSel').classList.add('on');$('#cuGrid').classList.remove('on');drawCuOverlay();refresh()};
+$('#cuGrid').onclick=()=>{cuMode='grid';$('#cuGrid').classList.add('on');$('#cuSel').classList.remove('on');drawCuOverlay();refresh()};
+$('#cuGridN').onchange=()=>{cuCells.clear();drawCuOverlay();refresh()};
+$('#cuImg').onload=()=>{if(cuSrc&&!cuSrc.w){cuSrc.w=$('#cuImg').naturalWidth;cuSrc.h=$('#cuImg').naturalHeight}drawCuOverlay()};
+function drawCuOverlay(){
+  const w=$('#cuWrap');w.querySelectorAll('.selbox,.gcell').forEach(n=>n.remove());
+  if(cuMode==='sel'&&cuBox){const b=document.createElement('div');b.className='selbox';Object.assign(b.style,{left:cuBox.x*100+'%',top:cuBox.y*100+'%',width:cuBox.w*100+'%',height:cuBox.h*100+'%'});w.appendChild(b)}
+  if(cuMode==='grid'){const n=+$('#cuGridN').value;for(let r=0;r<n;r++)for(let c=0;c<n;c++){const k=r*n+c,g=document.createElement('div');g.className='gcell'+(cuCells.has(k)?' on':'');g.dataset.k=k;Object.assign(g.style,{left:c/n*100+'%',top:r/n*100+'%',width:100/n+'%',height:100/n+'%'});w.appendChild(g)}}
+  drawCuThumb();
+}
+function cuSelections(){
+  if(!cuSrc)return[];
+  if(cuMode==='sel')return cuBox&&cuBox.w>.01&&cuBox.h>.01?[cuBox]:[];
+  const n=+$('#cuGridN').value;return [...cuCells].sort((a,b)=>a-b).map(k=>({x:(k%n)/n,y:Math.floor(k/n)/n,w:1/n,h:1/n}));
+}
+(()=>{const w=$('#cuWrap');let st=null;
+ w.onpointerdown=e=>{if(cuMode!=='sel')return;const r=w.getBoundingClientRect();st={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};w.setPointerCapture(e.pointerId)};
+ w.onpointermove=e=>{if(!st)return;const r=w.getBoundingClientRect();const x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+   cuBox={x:Math.min(st.x,x),y:Math.min(st.y,y),w:Math.abs(x-st.x),h:Math.abs(y-st.y)};drawCuOverlay()};
+ w.onpointerup=()=>{st=null;refresh()};
+ w.onclick=e=>{const g=e.target.closest('.gcell');if(!g)return;const k=+g.dataset.k;cuCells.has(k)?cuCells.delete(k):cuCells.add(k);drawCuOverlay();refresh()};})();
+function cropTo(sel,ctxMul){
+  const W=cuSrc.w,H=cuSrc.h,cx=(sel.x+sel.w/2)*W,cy=(sel.y+sel.h/2)*H;
+  let w=sel.w*W*ctxMul,h=sel.h*H*ctxMul;w=Math.min(W,w);h=Math.min(H,h);
+  let x=Math.max(0,Math.min(W-w,cx-w/2)),y=Math.max(0,Math.min(H-h,cy-h/2));
+  const c=document.createElement('canvas');const s=Math.min(1,2048/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext('2d').drawImage($('#cuImg'),x,y,w,h,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.93);
+  return {url,data:url.split(',')[1],mime:'image/jpeg',w:c.width,h:c.height,inner:{x:(sel.x*W-x)/w,y:(sel.y*H-y)/h,w:sel.w*W/w,h:sel.h*H/h}};
+}
+function drawCuThumb(){
+  const sels=cuSelections(),t=$('#cuThumb');
+  if(!sels.length){t.style.display='none';$('#cuSelInfo').textContent=cuSrc?(cuMode==='sel'?'Drag a box on the image.':'Tap grid cells to pick them.'):'No selection yet';return}
+  const s=sels[0],W=cuSrc.w,H=cuSrc.h;t.width=Math.max(1,Math.round(s.w*W));t.height=Math.max(1,Math.round(s.h*H));
+  t.getContext('2d').drawImage($('#cuImg'),s.x*W,s.y*H,s.w*W,s.h*H,0,0,t.width,t.height);t.style.display='block';
+  $('#cuSelInfo').textContent=sels.length>1?`${sels.length} cells selected (first shown)`:`${t.width} × ${t.height} px area`;
+}
+function cuErr(m){$('#cuErr').innerHTML=m?`<div class="err">${esc(m)}</div>`:''}
+$('#cuGo').onclick=async()=>{
+  const sels=cuSelections();if(!sels.length)return;cuErr('');
+  const mul=parseFloat(S.cu.ctx)||2;
+  const fid={Strict:'Stay strictly faithful to the source: same materials, colours, objects and light; only add real photographic micro-detail.',Balanced:'Stay faithful to the source design and materials, adding convincing real-world detail and texture.',Enhance:'Keep the design, but enrich textures, light and finish for a striking premium detail photo.'}[S.cu.fid];
+  busy=true;refresh();$('#cuGo').textContent='Working…';
+  try{
+    for(const [si,sel] of sels.entries()){
+      const crop=cropTo(sel,mul);
+      const asp=S.cu.aspect==='Follow selection'?ratioFor(sel.w*cuSrc.w,sel.h*cuSrc.h):S.cu.aspect;
+      const inner=crop.inner;
+      const prompt=`Create a hyper-realistic close-up architectural detail photograph (macro/detail shot with a real camera, shallow natural depth of field) of the region outlined in this crop. The target area is the central part of the image, about ${Math.round(inner.w*100)}% of its width and ${Math.round(inner.h*100)}% of its height, centred near ${Math.round((inner.x+inner.w/2)*100)}% across and ${Math.round((inner.y+inner.h/2)*100)}% down; the rest is surrounding context to keep consistent.\n\nFrame the result tightly on that target area. ${fid}\n\nShow real micro-detail: plaster grain, stone pores and veins, wood grain, metal edges, joints, glass reflections, leaf textures. Light direction and colour must match the source.${$('#cuDesc').value.trim()?'\n\nThe area shows: '+$('#cuDesc').value.trim()+'.':''}${$('#cuExtra').value.trim()?'\n\nExtra: '+$('#cuExtra').value.trim():''}\n\nAvoid: changing the design, new objects, text, watermarks, CG look, plastic surfaces.`;
+      for(let v=0;v<S.cu.vars;v++){
+        $('#cuGo').textContent=`Working… area ${si+1}/${sels.length}, image ${v+1}/${S.cu.vars}`;
+        try{const out=await gemini([{text:prompt},part(crop)],{model:S.cu.model,aspect:asp,size:effQuality(S.cu.model,S.cu.q),tool:'Close-up'});
+          cuOutputs.push({url:`data:${out.mime};base64,${out.data}`,label:`Area ${si+1} · v${v+1}`});drawCuOut()}
+        catch(e){cuErr(e.message);if(!e.noImage)throw e}
+      }
+    }
+  }catch(e){}
+  finally{busy=false;$('#cuGo').textContent='Create close-up';refresh()}
+};
+function drawCuOut(){
+  if(!cuOutputs.length){$('#cuOut').innerHTML='<span class="mini">Close-up renders appear here.</span>';return}
+  if(cuView==='cards')$('#cuOut').innerHTML='<div class="cards">'+cuOutputs.map((o,i)=>`<div class="card"><img src="${o.url}" alt="${esc(o.label)}"><div><span>${esc(o.label)}</span><a href="${o.url}" download="closeup-${i+1}.png">Download</a></div></div>`).join('')+'</div>';
+  else{const n=Math.ceil(Math.sqrt(cuOutputs.length));$('#cuOut').innerHTML=`<div class="sheet" style="grid-template-columns:repeat(${n},1fr)">`+cuOutputs.map(o=>`<img src="${o.url}" alt="${esc(o.label)}">`).join('')+'</div>'}
+}
+$('#cuCards').onclick=()=>{cuView='cards';drawCuOut()};$('#cuSheet').onclick=()=>{cuView='sheet';drawCuOut()};
+
+/* ---------------- log ---------------- */
+function addLog(tool,model,size,res,secs,ok){log.unshift({t:new Date().toLocaleTimeString(),tool,model,size:size||'',res,secs,ok});
+  $('#logBody').innerHTML=log.map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.tool)}</td><td>${esc(l.model)}</td><td>${esc(l.size)}</td><td class="${l.ok?'ok':'bad'}">${esc(l.res)}</td><td>${esc(l.secs)}</td></tr>`).join('')}
+
+/* ---------------- nav, key, theme ---------------- */
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
+function openKey(){$('#keyIn').value=apiKey();$('#modelOverride').value=store.get('modelOverride','');$('#keyDlg').showModal()}
+$('#keyBtn').onclick=openKey;$('#keyCancel').onclick=()=>$('#keyDlg').close();
+$('#keyShow').onchange=e=>$('#keyIn').type=e.target.checked?'text':'password';
+$('#keySave').onclick=()=>{store.set('key',$('#keyIn').value.trim());store.set('modelOverride',$('#modelOverride').value.trim());$('#keyDlg').close();refresh()};
+$('#keyClear').onclick=()=>{store.set('key','');$('#keyIn').value='';refresh()};
+let theme=store.get('theme','dark');
+function applyTheme(){document.documentElement.dataset.theme=theme;$('#themeBtn').textContent=theme==='dark'?'Light':'Dark'}
+$('#themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';store.set('theme',theme);applyTheme()};
+applyTheme();
+drawAll();
+if(!apiKey())setTimeout(openKey,400);
+}
+</script>
+</body>
+</html>
